@@ -1,0 +1,20 @@
+name: APK Xiaomi
+on: workflow_dispatch
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - run: |
+          F=app/src/main/java/io/github/serifdrms/heyclaude/shizuku/AssistKeyService.kt
+          sed -i 's|"/system/bin/input", "keyevent", "KEYCODE_ASSIST"|"/system/bin/cmd", "voiceinteraction", "show"|' $F
+          grep -q voiceinteraction $F
+      - run: bash gradlew assembleDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: hey-claude-xiaomi
+          path: app/build/outputs/apk/debug/*.apk
